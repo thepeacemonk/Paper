@@ -15,7 +15,10 @@ Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/18030
 - Keep the sheets inside the 700px wide, and if you don't want to scroll through the sheet, keep it around 450px height.
 - Restart your Anki and start your studies!
 
-## 📸 Screenshots
+## 📸 Preview
+
+<img width="80%" height="auto" alt="preview" src="https://github.com/user-attachments/assets/dfa1455f-a39c-4379-af8f-b0fdb0c3b26a" />
+
 
 
 ##  Note 
