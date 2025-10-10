@@ -10,25 +10,17 @@ On 📝 **Paper** you have access multiple cheat sheets, one popup away, as if y
 Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/1803057887).
 
 ## ⭐️ Tips before you get started
-- Go to Tools -> Papers select a hotkey (W, X or Z) or use the default W hotkey.
+- Go to Tools → Papers select a hotkey (W, X or Z) or use the default W hotkey.
 - Upload at most 9 cheat sheets to the add-on (and if you want, delete charts 1 and 2, those are just samples).
 - Keep the sheets inside the 700px wide, and if you don't want to scroll through the sheet, keep it around 450px height.
 - Restart your Anki and start your studies!
 
 ## 📸 Screenshots
-#### Settings
 
-![image](https://github.com/user-attachments/assets/7e300e7f-f6f0-4c62-982e-c2d2fc1710b3)
 
-#### Long note (with bigger height)
+##  Note 
+This was my first ever add-on, feel free to let me know on github if there are any bugs, I tested in on Mac, I'll be working on that throughout the year. I'll be accepting ko-fi donations soon! Don't forget to up-vote if you liked it!
 
-![image](https://github.com/user-attachments/assets/7d51f6ba-9496-482e-ab70-b1f9757ac975)
-
-#### Short note (with smaller height)
-
-![image](https://github.com/user-attachments/assets/87f79bb9-2a2c-4249-8d4e-6c0a83ce1897)
-
-## ❤️ Note 
-This is my first ever add-on, feel free to let me know on github if there are any bugs, I tested in on Mac, I'll be working on that throughout the year. I'll be accepting ko-fi donations soon! Don't forget to up-vote if you liked it!
-
-<a href='https://ko-fi.com/O4O21HGWE7' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+<a href="https://www.buymeacoffee.com/peacemonk">
+<img width="385" height="75" alt="Buy me an onigiri" src="https://github.com/user-attachments/assets/2c993906-ccb5-4a75-9235-9b63a8d62252" />
+</a>
