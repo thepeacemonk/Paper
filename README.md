@@ -25,5 +25,5 @@ Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/18030
 This was my first ever add-on, feel free to let me know on github if there are any bugs, I tested in on Mac, I'll be working on that throughout the year. I'll be accepting ko-fi donations soon! Don't forget to up-vote if you liked it!
 
 <a href="https://www.buymeacoffee.com/peacemonk">
-	<img width="1365" height="225" alt="Paper button" src="https://github.com/user-attachments/assets/61b9561c-cace-41e1-8982-75d31956e94d" />
+	<img width="30%" height="auto" alt="Paper button" src="https://github.com/user-attachments/assets/61b9561c-cace-41e1-8982-75d31956e94d" />
 </a>
