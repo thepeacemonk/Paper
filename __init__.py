@@ -1,4 +1,4 @@
-"""PopSheet add-on init"""
+"""Paper add-on init"""
 
 import os
 import re
@@ -23,7 +23,7 @@ from aqt.qt import (
     QAction,
 )
 
-from .config_dialog import open_hotkey_dialog  # <-- NEW
+from .settings import open_hotkey_dialog
 
 ALLOWED_HOTKEYS = ["W", "X", "Z"]
 
@@ -302,10 +302,10 @@ if not _sheet_files:
         _sheet_files = [fallback]
 
 # --------- MENU ENTRY FOR HOTKEY SETTINGS ---------
-def add_popsheet_menu():
-    action = QAction("PopSheets", mw)
+def add_paper_menu():
+    action = QAction("Paper Settings", mw)
     action.triggered.connect(open_hotkey_dialog)
     mw.form.menuTools.addAction(action)
 
-add_popsheet_menu()
+add_paper_menu()
 # --------- END OF MENU ENTRY FOR HOTKEY SETTINGS ---------
