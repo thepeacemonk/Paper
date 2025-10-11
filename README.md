@@ -5,7 +5,7 @@
 </h3>
 <hr>
 
-On 📝 **Paper** you have access multiple cheat sheets, one popup away, as if you had a small notebook while studying. Just hit the hotkey you chose in settings while you're reviewing and select the number of the sheet you want to check out. You can easily access your list of sheets going to Tools -> Papers and choosing which ones to add and which ones to delete. This is especially useful if you're studying to the SATs, MCAT, ENEM, JEE or NEET. Was inspired by [ChartPop](https://ankiweb.net/shared/info/317566972).
+On **Paper** (former PopSheet) you have access multiple cheat sheets, one popup away, as if you had a small notebook while studying. Just hit the hotkey you chose in settings while you're reviewing and select the number of the sheet you want to check out. You can easily access your list of sheets going to Tools -> Papers and choosing which ones to add and which ones to delete. This is especially useful if you're studying to the SATs, MCAT, ENEM, JEE or NEET. Was inspired by [ChartPop](https://ankiweb.net/shared/info/317566972).
 
 Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/1803057887).
 
