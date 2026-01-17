@@ -1,5 +1,5 @@
 <h3 align="center">
- <img width="360" height="112" alt="Paper_logo" src="https://github.com/user-attachments/assets/8821b1b2-149b-48b2-b285-9b868d9cd769" />
+ <img width="40%" height="auto" alt="Paper_logo" src="https://github.com/user-attachments/assets/a812693a-4e21-4d59-8891-6295be8692b8" />
   <br>
 	Paper
 </h3>
@@ -17,7 +17,7 @@ Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/18030
 
 ## 📸 Preview
 
-<img width="80%" height="auto" alt="preview" src="https://github.com/user-attachments/assets/dfa1455f-a39c-4379-af8f-b0fdb0c3b26a" />
+<img width="auto" height="1080" alt="Mock-ups" src="https://github.com/user-attachments/assets/497d3d87-7fe7-451d-94c2-8180281636ee" />
 
 
 
@@ -25,5 +25,5 @@ Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/18030
 This was my first ever add-on, feel free to let me know on github if there are any bugs, I tested in on Mac, I'll be working on that throughout the year. I'll be accepting ko-fi donations soon! Don't forget to up-vote if you liked it!
 
 <a href="https://www.buymeacoffee.com/peacemonk">
-	<img width="30%" height="auto" alt="Paper button" src="https://github.com/user-attachments/assets/61b9561c-cace-41e1-8982-75d31956e94d" />
+	<img width="30%" height="auto" alt="button paper" src="https://github.com/user-attachments/assets/00da48a5-0dfe-4888-9ae4-1ae4dac5cac8" />
 </a>
