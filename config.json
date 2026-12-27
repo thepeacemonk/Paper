@@ -1,11 +1,9 @@
 {
   "info": [
-    "PopSheet add on",
+    "Paper (by Peace) — Instant cheat sheets for Anki & Onigiri.",
     "",
-    "How to use:",
-    "Press W (or choose your hotkey on PopSheet) to open your cheat sheets.",
-    "",
-    "This add-on never modifies your cards or database."
+    "Press W (or your chosen hotkey in Paper Settings) while reviewing to toggle your cheat sheets.",
+    "Changes apply live with no restart required."
   ],
   "hotkey": "W"
 }

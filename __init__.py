@@ -1,311 +1,151 @@
-"""Paper add-on init"""
+"""Paper (by Peace) — Instant, lightweight cheat sheets for Anki & Onigiri.
 
-import os
-import re
-import json
-from typing import Optional, List
+Wiring only:
+  - Registers local web exports for offline Allo Variable font & user sheets.
+  - Binds a live-updatable reviewer hotkey (zero Anki restart required).
+  - Integrates with Onigiri's menu, sidebar, and theme system when installed.
+  - Cleans up all WebViews, shortcuts, and menus on profile close (zero leaks).
+"""
+
+from __future__ import annotations
+
+import weakref
+from typing import Any, Dict, Tuple
 
 from aqt import gui_hooks, mw
-from aqt.qt import (
-    QDialog,
-    QLabel,
-    QVBoxLayout,
-    QHBoxLayout,
-    QPushButton,
-    QScrollArea,
-    QCursor,
-    QPixmap,
-    QPainter,
-    QPainterPath,
-    Qt,
-    QKeySequence,
-    QShortcut,
-    QAction,
-)
+from aqt.qt import QKeySequence, QShortcut, Qt, QTimer
 
-from .settings import open_hotkey_dialog
+from . import deck_widget, onigiri_bridge, settings, store, viewer
 
-ALLOWED_HOTKEYS = ["W", "X", "Z"]
+_initialized = False
+_shortcut_refs: list[weakref.ref[QShortcut]] = []
 
-_dlg: Optional[QDialog] = None
-_sheet_files: List[str] = []
-_current_index: int = 0
 
-def get_hotkey():
-    config_path = os.path.join(os.path.dirname(__file__), "config.json")
+def _prune_and_rebind_shortcuts(hotkey: str) -> None:
+    """Update live reviewer QShortcuts immediately when the hotkey changes."""
+    alive: list[weakref.ref[QShortcut]] = []
+    seq = QKeySequence(hotkey)
+    for ref in _shortcut_refs:
+        sc = ref()
+        if sc is None:
+            continue
+        try:
+            sc.setKey(seq)
+            alive.append(ref)
+        except RuntimeError:
+            pass
+    _shortcut_refs[:] = alive
+
+
+def _refresh_deck_browser() -> None:
     try:
-        with open(config_path, "r", encoding="utf-8") as f:
-            config = json.load(f)
-            key = config.get("hotkey", "W")
-            if key in ALLOWED_HOTKEYS:
-                return key
+        if getattr(mw, "state", None) == "deckBrowser" and getattr(mw, "deckBrowser", None):
+            mw.deckBrowser.refresh()
     except Exception:
         pass
-    return "W"
 
-def set_hotkey(new_key: str):
-    config_path = os.path.join(os.path.dirname(__file__), "config.json")
-    try:
-        with open(config_path, "r", encoding="utf-8") as f:
-            config = json.load(f)
-    except Exception:
-        config = {}
-    config["hotkey"] = new_key
-    with open(config_path, "w", encoding="utf-8") as f:
-        json.dump(config, f, indent=2)
 
-def reload_hotkey():
-    global HOTKEY_LETTER
-    HOTKEY_LETTER = get_hotkey()
+def _on_config_changed(cfg: Dict[str, Any]) -> None:
+    _prune_and_rebind_shortcuts(str(cfg.get("hotkey") or "W"))
+    onigiri_bridge.register_sidebar_entry(bool(cfg.get("show_onigiri_sidebar", True)))
+    _refresh_deck_browser()
 
-HOTKEY_LETTER = get_hotkey()
 
-def _find_sheet_files() -> List[str]:
-    folder = os.path.dirname(__file__)
-    files = []
-    for fname in os.listdir(folder):
-        m = re.match(r"sheet-(\d+)\.png$", fname)
-        if m:
-            files.append((int(m.group(1)), os.path.join(folder, fname)))
-    files.sort()
-    return [f[1] for f in files]
+def _add_reviewer_shortcut(reviewer) -> None:
+    web = getattr(reviewer, "web", None)
+    if web is None:
+        return
 
-def _image_path(idx: int = 0) -> Optional[str]:
-    if not _sheet_files:
-        return None
-    if 0 <= idx < len(_sheet_files):
-        return _sheet_files[idx]
-    return None
-
-def _anki_palette():
-    palette = mw.app.palette()
-    bg = palette.window().color().name()
-    fg = palette.windowText().color().name()
-    return bg, fg
-
-class RoundedImageLabel(QLabel):
-    def __init__(self, radius=24, parent=None):
-        super().__init__(parent)
-        self._radius = radius
-        self.setContentsMargins(0, 0, 0, 0)
-        self.setStyleSheet("margin:0px; padding:0px; background: transparent;")
-
-    def setPixmap(self, pixmap: QPixmap):
-        if pixmap.isNull():
-            super().setPixmap(pixmap)
-            return
-        size = pixmap.size()
-        mask = QPixmap(size)
-        mask.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(mask)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path = QPainterPath()
-        path.addRoundedRect(0, 0, size.width(), size.height(), self._radius, self._radius)
-        painter.fillPath(path, Qt.GlobalColor.white)
-        painter.end()
-        rounded = QPixmap(size)
-        rounded.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(rounded)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setClipPath(path)
-        painter.drawPixmap(0, 0, pixmap)
-        painter.end()
-        super().setPixmap(rounded)
-
-class sheetDialog(QDialog):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Sheet Notebook")
-        self.layout = QVBoxLayout(self)
-        self.layout.setContentsMargins(8, 8, 8, 8)
-        self.layout.setSpacing(4)
-
-        self.nav_bar = QHBoxLayout()
-        self.nav_bar.setSpacing(6)
-        self.nav_bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.left_btn = QPushButton("←")
-        self.right_btn = QPushButton("→")
-        self.count_label = QLabel()
-
-        for btn in (self.left_btn, self.right_btn):
-            btn.setFixedSize(28, 28)
-            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-            btn.setStyleSheet("""
-                QPushButton {
-                    border-radius: 14px;
-                    background: transparent;
-                    border: 2px solid #888;
-                    font-size: 15pt;
-                    font-weight: bold;
-                    padding: 0px;
-                    min-width: 28px;
-                    min-height: 28px;
-                    max-width: 28px;
-                    max-height: 28px;
-                }
-                QPushButton:hover {
-                    background: #888;
-                }
-            """)
-
-        self.count_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.count_label.setMinimumWidth(44)
-        self.count_label.setStyleSheet("font-weight: bold; font-size: 10pt; border-radius: 8px; padding: 3px 7px;")
-
-        self.nav_bar.addWidget(self.left_btn)
-        self.nav_bar.addWidget(self.count_label)
-        self.nav_bar.addWidget(self.right_btn)
-        self.layout.addLayout(self.nav_bar)
-
-        self.label = RoundedImageLabel(radius=15)
-        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.label.setContentsMargins(0, 0, 0, 0)
-
-        self.scroll = QScrollArea()
-        self.scroll.setWidget(self.label)
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setMinimumHeight(300)
-        self.scroll.setContentsMargins(0, 0, 0, 0)
-        self.scroll.setStyleSheet("QScrollArea { margin:0px; padding:0px; background: transparent; border: none; }")
-        self.layout.addWidget(self.scroll, stretch=1)
-
-        self.warning = QLabel("⚠️ Put sheet-1.png, sheet-2.png, ... in this add‑on folder.")
-        self.warning.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.layout.addWidget(self.warning)
-        self.warning.hide()
-
-        self.setMinimumWidth(750)
-        self.setMinimumHeight(550)
-        self.setStyleSheet(self._make_stylesheet())
-
-        self.left_btn.clicked.connect(self.prev_sheet)
-        self.right_btn.clicked.connect(self.next_sheet)
-
-        self.update_image(_current_index)
-
-    def _make_stylesheet(self):
-        bg, fg = _anki_palette()
-        return f"""
-        QDialog {{
-            background: {bg};
-            color: {fg};
-            border-radius: 14px;
-        }}
-        QLabel {{
-            background: transparent;
-            color: {fg};
-        }}
-        QScrollArea {{
-            background: transparent;
-            border-radius: 10px;
-        }}
-        """
-
-    def update_image(self, idx: int):
-        img = _image_path(idx)
-        total = len(_sheet_files)
-        if not img:
-            self.label.hide()
-            self.scroll.hide()
-            self.warning.show()
-            self.count_label.setText("0 / 0")
-            self.left_btn.setEnabled(False)
-            self.right_btn.setEnabled(False)
-            self.resize(300, 350)
-        else:
-            self.label.setPixmap(QPixmap(img))
-            self.label.show()
-            self.scroll.show()
-            self.warning.hide()
-            self.count_label.setText(f"{idx + 1} / {total}")
-            self.left_btn.setEnabled(total > 1)
-            self.right_btn.setEnabled(total > 1)
-            # Optional: Resize dialog to fit image, but NOT the image itself
-            # Remove or comment out this line if you want the dialog to stay fixed:
-            # self.resize(self.label.pixmap().width() + 32, min(self.label.pixmap().height() + 70, 800))
-            self.setStyleSheet(self._make_stylesheet())
-            self.count_label.setStyleSheet(
-                f"font-weight: bold; font-size: 10pt; border-radius: 8px; padding: 3px 7px; background: {_anki_palette()[0]}; color: {_anki_palette()[1]};"
-            )
-
-    def prev_sheet(self):
-        global _current_index
-        if len(_sheet_files) > 1:
-            _current_index = (_current_index - 1) % len(_sheet_files)
-            self.update_image(_current_index)
-
-    def next_sheet(self):
-        global _current_index
-        if len(_sheet_files) > 1:
-            _current_index = (_current_index + 1) % len(_sheet_files)
-            self.update_image(_current_index)
-
-    def keyPressEvent(self, event):
+    # Replace any previous shortcut on this reviewer webview cleanly
+    old = getattr(reviewer, "_paper_shortcut", None)
+    if old is not None:
         try:
-            esc = Qt.Key.Key_Escape
-        except AttributeError:
-            esc = Qt.Key_Escape
-        num_text = event.text()
-        if num_text.isdigit():
-            num = int(num_text)
-            idx = num - 1 if num != 0 else 9
-            if 0 <= idx < len(_sheet_files):
-                global _current_index
-                _current_index = idx
-                self.update_image(_current_index)
-                return
-        if event.text().lower() == HOTKEY_LETTER.lower() or event.key() == esc:
-            self.close()
-            return
-        if event.key() in [Qt.Key.Key_Left, Qt.Key.Key_A]:
-            self.prev_sheet()
-            return
-        if event.key() in [Qt.Key.Key_Right, Qt.Key.Key_D]:
-            self.next_sheet()
-            return
-        super().keyPressEvent(event)
+            old.setEnabled(False)
+            old.deleteLater()
+        except RuntimeError:
+            pass
 
-def _build_dialog() -> QDialog:
-    dlg = sheetDialog(mw.app.activeWindow() or mw)
-    return dlg
+    hotkey = store.load_config().get("hotkey", "W")
+    sc = QShortcut(QKeySequence(str(hotkey)), web)
+    ctx_enum = getattr(Qt, "ShortcutContext", Qt)
+    sc.setContext(ctx_enum.WidgetWithChildrenShortcut)
+    sc.activated.connect(viewer.toggle_viewer)
+    reviewer._paper_shortcut = sc
+    _shortcut_refs.append(weakref.ref(sc))
 
-def _toggle() -> None:
-    global _dlg
+
+def _setup_integrations(*_args) -> None:
     try:
-        if _dlg and _dlg.isVisible():
-            _dlg.hide()
-        else:
-            if _dlg is None:
-                _dlg = _build_dialog()
-            _dlg.update_image(_current_index)
-            _dlg.show()
-    except RuntimeError:
-        _dlg = _build_dialog()
-        _dlg.update_image(_current_index)
-        _dlg.show()
+        cfg = store.load_config()
+        hook_id = f"{deck_widget.on_deck_browser_will_render_content.__module__}.{deck_widget.on_deck_browser_will_render_content.__name__}"
+        onigiri_bridge.register_bento_bridge(
+            open_viewer_cb=viewer.open_viewer,
+            open_settings_cb=settings.open_settings_dialog,
+            hook_id=hook_id,
+        )
+        onigiri_bridge.register_menus(
+            open_viewer_cb=viewer.open_viewer,
+            open_settings_cb=settings.open_settings_dialog,
+        )
+        onigiri_bridge.register_sidebar_entry(bool(cfg.get("show_onigiri_sidebar", True)))
+    except Exception as exc:
+        print(f"[Paper] Integration setup warning: {exc}")
 
-def _add_shortcut(reviewer) -> None:
-    key_seq = QKeySequence(f"{HOTKEY_LETTER}")
-    sc = QShortcut(key_seq, reviewer.web)
-    ctx = getattr(Qt, "ShortcutContext", Qt).WidgetWithChildrenShortcut
-    sc.setContext(ctx)
-    sc.activated.connect(_toggle)
-    reviewer._cheatsheet_shortcut = sc
 
-gui_hooks.reviewer_did_init.append(_add_shortcut)
+def _on_main_window_did_init(*_args) -> None:
+    _setup_integrations()
+    QTimer.singleShot(0, _setup_integrations)
 
-_sheet_files = _find_sheet_files()
-if not _sheet_files:
-    fallback = os.path.join(os.path.dirname(__file__), "sheet.png")
-    if os.path.exists(fallback):
-        _sheet_files = [fallback]
 
-# --------- MENU ENTRY FOR HOTKEY SETTINGS ---------
-def add_paper_menu():
-    action = QAction("Paper Settings", mw)
-    action.triggered.connect(open_hotkey_dialog)
-    mw.form.menuTools.addAction(action)
+def _on_js_message(handled: Tuple[bool, Any], message: str, _context: Any) -> Tuple[bool, Any]:
+    if message == onigiri_bridge.SIDEBAR_COMMAND:
+        viewer.open_viewer()
+        return (True, None)
+    if message == "paper_open_settings":
+        settings.open_settings_dialog()
+        return (True, None)
+    if isinstance(message, str) and message.startswith("paper_open_sheet:"):
+        try:
+            idx = int(message.split(":", 1)[1])
+        except ValueError:
+            idx = 0
+        viewer.open_viewer(select_index=idx)
+        return (True, None)
+    return handled
 
-add_paper_menu()
-# --------- END OF MENU ENTRY FOR HOTKEY SETTINGS ---------
+
+def _on_profile_will_close(*_args) -> None:
+    viewer.close_viewer()
+    settings.close_settings_dialog()
+    _shortcut_refs.clear()
+    try:
+        onigiri_bridge.unregister_menus()
+    except Exception:
+        pass
+
+
+def init() -> None:
+    global _initialized
+    if _initialized:
+        return
+    _initialized = True
+
+    mw.addonManager.setWebExports(__name__, r".*")
+    mw.addonManager.setConfigAction(__name__, settings.open_settings_dialog)
+
+    viewer.set_open_settings_callback(settings.open_settings_dialog)
+    settings.set_on_config_changed_callback(_on_config_changed)
+
+    gui_hooks.deck_browser_will_render_content.append(
+        deck_widget.on_deck_browser_will_render_content
+    )
+    gui_hooks.reviewer_did_init.append(_add_reviewer_shortcut)
+    gui_hooks.main_window_did_init.append(_on_main_window_did_init)
+    gui_hooks.profile_did_open.append(_setup_integrations)
+    gui_hooks.profile_will_close.append(_on_profile_will_close)
+    gui_hooks.webview_did_receive_js_message.append(_on_js_message)
+
+    _setup_integrations()
+
+
+init()

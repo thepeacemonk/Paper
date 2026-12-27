@@ -1,29 +1,59 @@
-<h3 align="center">
- <img width="40%" height="auto" alt="Paper_logo" src="https://github.com/user-attachments/assets/a812693a-4e21-4d59-8891-6295be8692b8" />
-  <br>
-	Paper
-</h3>
-<hr>
+<h1 align="center">Paper for Anki</h1>
 
-On **Paper** (former PopSheet) you have access multiple cheat sheets, one popup away, as if you had a small notebook while studying. Just hit the hotkey you chose in settings while you're reviewing and select the number of the sheet you want to check out. You can easily access your list of sheets going to Tools -> Papers and choosing which ones to add and which ones to delete. This is especially useful if you're studying to the SATs, MCAT, ENEM, JEE or NEET. Was inspired by [ChartPop](https://ankiweb.net/shared/info/317566972).
+<p align="center">
+  Press <kbd>W</kbd> during a review to check a formula, a diagram, or the periodic table without leaving your card.
+</p>
 
-Check out the add-on on Anki Addons [here](https://ankiweb.net/shared/info/1803057887).
+<p align="center">
+  <a href="https://ankiweb.net/shared/info/1803057887"><strong>Get Paper on AnkiWeb</strong></a>
+  &nbsp; · &nbsp;
+  <a href="#quick-start">Quick start</a>
+  &nbsp; · &nbsp;
+  <a href="#shortcuts">Shortcuts</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/thepeacemonk/Paper/issues">Report a bug</a>
+</p>
 
-## ⭐️ Tips before you get started
-- Go to Tools → Papers select a hotkey (W, X or Z) or use the default W hotkey.
-- Upload at most 9 cheat sheets to the add-on (and if you want, delete charts 1 and 2, those are just samples).
-- Keep the sheets inside the 700px wide, and if you don't want to scroll through the sheet, keep it around 450px height.
-- Restart your Anki and start your studies!
+<p align="center">
+  <img src=".github/Paper_group.svg" width="760" alt="Paper’s deck widgets in light and dark mode, and the viewer showing a periodic table, a synapse diagram, and an enzyme kinetics chart.">
+</p>
 
-## 📸 Preview
+## Quick start
 
-<img width="auto" height="1080" alt="Mock-ups" src="https://github.com/user-attachments/assets/497d3d87-7fe7-451d-94c2-8180281636ee" />
+1. In Anki Desktop, open **Tools → Add-ons → Get Add-ons**, enter `1803057887`, and restart Anki.
+2. Open **Tools → Paper → Paper Settings**. If you use Onigiri, look under **Onigiri → Paper → Paper Settings**.
+3. In **Sheets**, drop your images or click to browse. Paper accepts PNG, JPEG, WebP, GIF, and SVG files.
+4. Start a review and press **W**. Pick a sheet by name or number, then press **Esc** to return to your card.
 
+Use the pencil to rename a sheet and the arrows to change its position. The order sets the number shortcuts, so move your most-used sheet to the top to reach it with **W**, then **1**. Changes take effect immediately.
 
+## Shortcuts
 
-##  Note 
-This was my first ever add-on, feel free to let me know on github if there are any bugs, I tested in on Mac, I'll be working on that throughout the year. I'll be accepting ko-fi donations soon! Don't forget to up-vote if you liked it!
+| Key | Action |
+| --- | --- |
+| <kbd>W</kbd> | Open Paper during a review or close it with the default hotkey |
+| <kbd>Esc</kbd> | Close the viewer |
+| <kbd>1</kbd>–<kbd>9</kbd> | Jump to sheets 1–9 |
+| <kbd>0</kbd> | Jump to sheet 10, or reset the zoom if you have fewer sheets |
+| <kbd>←</kbd> / <kbd>→</kbd> or <kbd>A</kbd> / <kbd>D</kbd> | Move to the previous or next sheet |
+| <kbd>+</kbd> / <kbd>−</kbd> | Zoom in or out |
+| <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + scroll | Zoom with the mouse or trackpad |
+| <kbd>P</kbd> | Toggle **Always on Top** |
 
-<a href="https://www.buymeacoffee.com/peacemonk">
-	<img width="30%" height="auto" alt="button paper" src="https://github.com/user-attachments/assets/00da48a5-0dfe-4888-9ae4-1ae4dac5cac8" />
-</a>
+Change the review shortcut in **Paper Settings → Controls → Reviewer Hotkey**.
+
+## Studying with Paper
+
+- **Keep a chart in view.** Press **P** to pin the viewer above Anki. Lower **Viewer Opacity** in **Controls** to see the card underneath.
+- **Read small labels.** Fit a sheet to the window for an overview, then zoom in and drag to pan. Turn on **Remember Last Sheet** to reopen the same reference next time.
+- **Open a sheet before a review.** Click a thumbnail in the deck browser widget. With [Onigiri](https://ankiweb.net/shared/info/1011095603), you can also add Paper to the Bento grid, pin it to the sidebar, and match Onigiri’s theme and accent color.
+
+## Backups
+
+Paper stores imported images in `user_files/sheets/` and saves their names, order, and your preferences in `user_files/paper_config.json`. To back up both, copy the entire `user_files/` folder from the Paper add-on directory.
+
+## Credits and support
+
+Paper (formerly PopSheet) is by [PeaceMonk](https://github.com/thepeacemonk), inspired by [ChartPop](https://ankiweb.net/shared/info/317566972). Paper is licensed under the [GNU GPL v3](LICENSE) and includes [Allo Variable](web/fonts/OFL.txt) (SIL OFL 1.1) and [dooicons](https://dooicons.vercel.app/) (MIT).
+
+If Paper helps you study, you can [leave a review on AnkiWeb](https://ankiweb.net/shared/info/1803057887) or support development through [GitHub Sponsors](https://github.com/sponsors/thepeacemonk), [Ko-fi](https://ko-fi.com/peacemonk), or [Buy Me a Coffee](https://www.buymeacoffee.com/peacemonk).

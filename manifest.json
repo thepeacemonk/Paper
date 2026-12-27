@@ -1,5 +1,9 @@
 {
-  "name": "PopSheet",
-  "package": "popsheet",
+  "name": "Paper (by Peace)",
+  "package": "paper",
+  "ankiweb_id": "1803057887",
   "author": "PeaceMonk",
+  "version": "3.0.0",
+  "homepage": "https://github.com/thepeacemonk/Paper",
+  "conflicts": []
 }
